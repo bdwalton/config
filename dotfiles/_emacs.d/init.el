@@ -445,13 +445,31 @@
   :config
   (add-hook 'c-mode-hook #'eglot-ensure)
   (add-hook 'c++-mode-hook #'eglot-ensure)
-  (add-hook 'go-mode-hook #'eglot-ensure))
+  (add-hook 'go-mode-hook #'eglot-ensure)
+  (add-hook 'python-mode-hook #'eglot-ensure))
 
 (use-package go-mode)
 
 (use-package rust-mode)
 
 (use-package php-mode)
+
+(use-package python
+  :defer t)
+
+(use-package pyvenv
+  :hook (python-mode . pyvenv-mode)
+  :config
+  (setq pyvenv-post-activate-hooks
+        (list (lambda ()
+                (setq python-shell-interpreter
+                      (concat pyvenv-virtual-env
+                              "bin/python"))))))
+
+(use-package envrc
+  :when (executable-find "direnv")
+  :bind-keymap ("C-c e" . envrc-command-map)
+  :hook (after-init . envrc-global-mode))
 
 (use-package i3wm-config-mode)
 

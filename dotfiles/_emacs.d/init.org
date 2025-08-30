@@ -696,7 +696,9 @@ Setup eglot for nice LSP integration in various coding modes.
     :config
     (add-hook 'c-mode-hook #'eglot-ensure)
     (add-hook 'c++-mode-hook #'eglot-ensure)
-    (add-hook 'go-mode-hook #'eglot-ensure))
+    (add-hook 'go-mode-hook #'eglot-ensure)
+    (add-hook 'python-mode-hook #'eglot-ensure))
+
 #+end_src
 
 ** Useful Modes For Coding and Editing Configs
@@ -719,6 +721,26 @@ languages and files.
 
 #+begin_src emacs-lisp
   (use-package php-mode)
+#+end_src
+*** Python Mode
+
+#+begin_src emacs-lisp
+  (use-package python
+    :defer t)
+
+  (use-package pyvenv
+    :hook (python-mode . pyvenv-mode)
+    :config
+    (setq pyvenv-post-activate-hooks
+          (list (lambda ()
+                  (setq python-shell-interpreter
+                        (concat pyvenv-virtual-env
+                                "bin/python"))))))
+
+  (use-package envrc
+    :when (executable-find "direnv")
+    :bind-keymap ("C-c e" . envrc-command-map)
+    :hook (after-init . envrc-global-mode))
 #+end_src
 
 *** i3 Config Mode
