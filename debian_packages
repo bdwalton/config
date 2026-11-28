@@ -8,7 +8,6 @@ fonts-font-awesome
 fonts-powerline
 foot
 fzf
-gconf2
 golang
 gopls
 grim
@@ -28,8 +27,8 @@ pulseaudio-utils
 python3-pip
 python3-venv
 ripgrep
-ruby3.1
-ruby3.1-dev
+ruby3.3
+ruby3.3-dev
 slurp
 sway
 swayidle

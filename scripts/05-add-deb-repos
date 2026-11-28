@@ -6,12 +6,11 @@ source ~/.bdwconfig
 
 case "${BDW_CONFIG_TYPE}" in
     home)
-	if ! grep -q 22 /etc/apt/sources.list.d/nodesource.sources; then
-	   echo "Installing nodejs 22.x Debian repos."
+	if ! grep -q 26 /etc/apt/sources.list.d/nodesource.sources; then
+	   echo "Installing nodejs 26.x Debian repos."
 
 	   # Use the cached copy of the installer script from below.
 	   sed '0,/^__DATA__$/d' "${0}" | sudo bash -
-	   sudo apt modernize-sources
 	   if [ -f /etc/apt/sources.list.d/nodesource.list ]; then
 	       sudo rm /etc/apt/sources.list.d/nodesource.list
 	   fi
@@ -28,7 +27,7 @@ exit 0
 
 # Below is a cached copy of the nodejs debian setup script, as
 # retrieved by running `curl -sL
-# https://deb.nodesource.com/setup_18.x`
+# https://deb.nodesource.com/setup_26.x`
 
 __DATA__
 #!/bin/bash
@@ -75,13 +74,13 @@ check_os() {
 install_pre_reqs() {
     log "Installing pre-requisites" "info"
 
-    # Run 'apt-get update'
-    if ! apt-get update -y; then
-        handle_error "$?" "Failed to run 'apt-get update'"
+    # Run 'apt update'
+    if ! apt update -y; then
+        handle_error "$?" "Failed to run 'apt update'"
     fi
 
-    # Run 'apt-get install'
-    if ! apt-get install -y apt-transport-https ca-certificates curl gnupg; then
+    # Run 'apt install'
+    if ! apt install -y apt-transport-https ca-certificates curl gnupg; then
         handle_error "$?" "Failed to install packages"
     fi
 
@@ -91,6 +90,7 @@ install_pre_reqs() {
 
     rm -f /usr/share/keyrings/nodesource.gpg || true
     rm -f /etc/apt/sources.list.d/nodesource.list || true
+    rm -f /etc/apt/sources.list.d/nodesource.sources || true
 
     # Run 'curl' and 'gpg' to download and import the NodeSource signing key
     if ! curl -fsSL https://deb.nodesource.com/gpgkey/nodesource-repo.gpg.key | gpg --dearmor -o /usr/share/keyrings/nodesource.gpg; then
@@ -108,15 +108,16 @@ configure_repo() {
     local node_version=$1
 
     arch=$(dpkg --print-architecture)
-    if [ "$arch" != "amd64" ] && [ "$arch" != "arm64" ] && [ "$arch" != "armhf" ]; then
-      handle_error "1" "Unsupported architecture: $arch. Only amd64, arm64, and armhf are supported."
+    if [ "$arch" != "amd64" ] && [ "$arch" != "arm64" ]; then
+      handle_error "1" "Unsupported architecture: $arch. Only amd64, arm64 are supported. Contact Nodesource for an extended support version https://nodesource.com/pages/contact-us.html."
     fi
 
-    cat <<"EOF" | tee /etc/apt/sources.list.d/nodesource.sources > /dev/null
+    cat <<EOF | tee /etc/apt/sources.list.d/nodesource.sources > /dev/null
 Types: deb
-URIs: https://deb.nodesource.com/node_22.x/
+URIs: https://deb.nodesource.com/node_$node_version
 Suites: nodistro
 Components: main
+Architectures: $arch
 Signed-By: /usr/share/keyrings/nodesource.gpg
 EOF
 
@@ -130,19 +131,19 @@ EOF
     echo "Pin: origin deb.nodesource.com" | tee -a /etc/apt/preferences.d/nodejs > /dev/null
     echo "Pin-Priority: 600" | tee -a /etc/apt/preferences.d/nodejs > /dev/null
 
-    # Run 'apt-get update'
-    if ! apt-get update -y; then
-        handle_error "$?" "Failed to run 'apt-get update'"
+    # Run 'apt update'
+    if ! apt update -y; then
+        handle_error "$?" "Failed to run 'apt update'"
     else
         log "Repository configured successfully."
-        log "To install Node.js, run: apt-get install nodejs -y" "info"
+        log "To install Node.js, run: apt install nodejs -y" "info"
         log "You can use N|solid Runtime as a node.js alternative" "info"
-        log "To install N|solid Runtime, run: apt-get install nsolid -y \n" "success"
+        log "To install N|solid Runtime, run: apt install nsolid -y \n" "success"
     fi
 }
 
 # Define Node.js version
-NODE_VERSION="22.x"
+NODE_VERSION="26.x"
 
 # Check OS
 check_os
